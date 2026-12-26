@@ -1628,6 +1628,102 @@ function buildCover(d, paperKey, measure) {
   var linkInfo = null;
   (T[d.tpl] || (grp ? T.g1 : T.l1))();
   /* ---- extras: print mode, text size, language, border, signatures, QR, watermark ---- */
+  /* exact replica lab index designs i6-i8 */
+  if (/^i[678]$/.test(d.tpl)) (function () {
+    var s = Math.min(W / 595.28, H / 841.89), ox = (W - 595.28 * s) / 2, oy = (H - 841.89 * s) / 2, t = d.tpl, A = t === 'i6', B = t === 'i7';
+    var bg = (d.printReady || d.exBg2 === 'white') ? '#ffffff' : '#fbf6ee';
+    var GD = '#8e6f1f', TL = '#0f4c43', K1 = '#1a1a1a', GY = '#c8c8c8', pri = B ? K1 : TL, lab = B ? '#555555' : GD;
+    prims = []; rect(0, 0, W, H, bg);
+    function P(path, fill, stroke, lw) { prims.push({ t: 'path', x: ox, y: oy, w: s, d: path, fill: fill || '', stroke: stroke || '', lw: lw || 0, m: [1, 0, 0, 1, 0, 0] }); }
+    function box2(x, y, w, h, fill, stroke, lw) { P('M ' + x + ' ' + y + ' L ' + (x + w) + ' ' + y + ' L ' + (x + w) + ' ' + (y + h) + ' L ' + x + ' ' + (y + h) + ' Z', fill, stroke, lw); }
+    function ln(x1, y1, x2, y2, col, lw) { P('M ' + x1 + ' ' + y1 + ' L ' + x2 + ' ' + y2, '', col, lw); }
+    function star(cx, cy, R) {
+      var q = [], i, a, r; for (i = 0; i < 16; i++) { a = i * Math.PI / 8; r = i % 2 ? R * 0.74 : R; q.push((cx + r * Math.cos(a)).toFixed(2) + ' ' + (cy + r * Math.sin(a)).toFixed(2)); }
+      P('M ' + q.join(' L ') + ' Z', bg, GD, 1.2);
+      var o = []; for (i = 0; i < 8; i++) { a = i * Math.PI / 4; o.push((cx + R * 0.24 * Math.cos(a)).toFixed(2) + ' ' + (cy + R * 0.24 * Math.sin(a)).toFixed(2)); }
+      P('M ' + o.join(' L ') + ' Z', GD);
+    }
+    function T(str, x, y, size, f, col, ls, align, max) {
+      str = safeText(str); if (!str) return; var F = ZF[f];
+      zCtx.font = F[2] + F[1] + ' ' + size + 'px "' + F[0] + '"';
+      var w = zCtx.measureText(str).width + ls * (str.length - 1); if (max && w > max) { size *= max / w; ls *= max / w; }
+      prims.push({ t: 'text', str: str, x: ox + x * s, y: oy + y * s, size: size * s, ls: ls * s, ff: F[0], bold: F[1] >= 600, wt: F[1], italic: !!F[2], color: col, align: align || 'left', g: gOf(str) });
+    }
+    /* stretch to the sample's exact width */
+    function TW(str, y, f, col, ls, width, top) {
+      str = safeText(str); var F = ZF[f]; zCtx.font = F[2] + F[1] + ' 100px "' + F[0] + '"';
+      var size = (width - ls * (str.length - 1)) * 100 / (zCtx.measureText(str).width || 1);
+      T(str, 297.6, y, Math.max(6, Math.min(top, size)), f, col, ls, 'center', width);
+    }
+    if (A) {
+      box2(17.5, 17.5, 561, 808, '', GD, 0.8); box2(25, 25, 546, 793.5, '', TL, 0.8);
+      [[18, 18], [577.3, 18], [18, 819.5], [577.3, 819.5]].forEach(function (c) { star(c[0], c[1], 8.8); });
+    } else if (B) {
+      box2(22.5, 22.5, 550, 796.5, '', '#333333', 0.8);
+      P('M 56 315 L 56 225 C 56 187 97 161 156 140.5 L 297.6 39.5 L 439.2 140.5 C 499 161 540 187 540 225 L 540 315 Z', '', K1, 1.9);
+      P('M 63 315 L 63 225 C 63 193 103 171 159.5 149 L 297.6 50.5 L 436 149 C 493 171 533 193 533 225 L 533 315', '', '#8a8a8a', 0.9);
+    } else {
+      ln(22.5, 22.5, 572.5, 22.5, GD, 0.8); ln(23.2, 22.5, 23.2, 819, GD, 0.8); ln(572, 22.5, 572, 819, GD, 0.8); ln(23.2, 818.8, 572, 818.8, GD, 0.8);
+      star(22.8, 22.5, 8.8); star(572.4, 22.5, 8.8);
+    }
+    var bcy = A ? 76.5 : B ? 140 : 70, lcy = A ? 141.4 : B ? 207 : 136;
+    prims.push({ t: 'path', x: ox + 234.6 * s, y: oy + (bcy - 21) * s, w: s, d: BISM, fill: B ? K1 : '#0e5048', stroke: '', lw: 0, m: [126 / 2768, 0, 0, 42 / 920, 0, 0] });
+    logo(ox + (297.6 - 31) * s, oy + (lcy - 31) * s, 62 * s, 62 * s);
+    TW(uni, A ? 200.6 : B ? 265.5 : 195.5, 'CS', pri, 1.2, 397, 15);
+    TW(d.department, A ? 221.5 : B ? 286.5 : 216.5, 'PR', '#444444', 0, 241, 9.8);
+    if (!B) { var dy = A ? 245.5 : 237.5, dw = A ? 0.8 : 1.6; ln(186, dy, 282, dy, GD, dw); ln(314, dy, 410, dy, GD, dw); star(297.6, dy, 6.4); }
+    else { ln(54.2, 350, 156, 350, K1, 0.9); ln(439.3, 350, 542.2, 350, K1, 0.9); ln(54.2, 373, 542.2, 373, K1, 0.9); }
+    T('LAB INDEX', 297.6, A ? 299 : B ? 358 : 286, B ? 26 : 34, 'CS', pri, B ? 8 : 9, 'center');
+    /* student details */
+    var info = [["STUDENT'S NAME", d.byName], ["STUDENT'S ID", d.byId], ['COURSE CODE', d.courseCode], ['COURSE TITLE', d.courseTitle]];
+    if (A) { box2(48.4, 322, 240, 100, '#fefdf7', GD, 0.7); box2(306.9, 322, 240, 100, '#fefdf7', GD, 0.7); }
+    else if (!B) { box2(40, 310, 516, 100, '#faf7ef'); ln(40, 310, 556, 310, GD, 0.8); ln(40, 410, 556, 410, GD, 0.8); }
+    info.forEach(function (c, i) {
+      var col = i % 2, row = i >> 1, x = (A ? [65.9, 324.4] : B ? [54.2, 311.6] : [56, 314.6])[col], w = A ? 205 : B ? 230 : 225;
+      var ly = (A ? [340, 388] : B ? [390, 423] : [330, 375])[row], uy = (A ? [364, 412] : B ? [408, 441] : [352, 397])[row];
+      T(c[0], x, ly, 6.6, B ? 'PR' : 'PM', lab, 1.7);
+      ln(x, uy, x + w, uy, B ? GY : GD, B ? 0.8 : 0.5);
+      T(c[1], x + 2, uy - 3.5, 10.5, 'PR', '#1a1a1a', 0, 'left', w - 4);
+    });
+    /* table */
+    var x0 = A ? 48.4 : B ? 54.2 : 40, tw = A ? 498.5 : B ? 488 : 516, y0 = A ? 440 : B ? 458 : 434, hh = B ? 28 : 30;
+    var rh0 = A ? 32.5 : B ? 30.5 : 34, bottom = y0 + hh + rh0 * 10, limit = d.showSig ? 752 : bottom;
+    var rh = Math.min(rh0, (limit - y0 - hh) / nrows), end = y0 + hh + rh * nrows;
+    var std = A ? [40, 72, 248, 52, 86.5] : B ? [40, 72, 242, 52, 82] : [40, 74, 254, 56, 92];
+    var ws = cols.length === 5 ? std : cols.map(function (c) { return /experiment|name|title|topic|remark/i.test(c) ? 4 : /^(sl|no|page|#)/i.test(c) ? 0.9 : 1.6; });
+    var sum = ws.reduce(function (a, b) { return a + b; }, 0), cx = [x0];
+    ws.forEach(function (v, i) { cx.push(cx[i] + v / sum * tw); });
+    if (!B) box2(x0, y0, tw, hh, A ? '#f0f5ee' : '#faf7ef');
+    var data = Array.isArray(d.idxData) ? d.idxData : [], k, top;
+    for (k = 1; k <= nrows; k++) {
+      top = y0 + hh + rh * (k - 1);
+      if (A) box2(x0, top, tw, rh, k % 2 ? '#ffffff' : '#fefdf7');
+      var row = Array.isArray(data[k - 1]) ? data[k - 1] : [];
+      cols.forEach(function (c, i) {
+        var kind = colKind(c, i), v = kind === 'sl' ? String(k) : kind === 'sign' ? '' : safeText(row[i]);
+        if (kind === 'date') v = fmtDate(row[i]) || v;
+        var left = kind === 'name', w = cx[i + 1] - cx[i];
+        if (left && v) { /* long experiment names: up to two lines inside the cell */
+          var mw = w - 14, sz = Math.min(9.5, rh * 0.6), ls = [v];
+          var pm = function (str, size) { zCtx.font = '400 ' + size + 'px "Poppins"'; return zCtx.measureText(str).width; };
+          if (pm(v, sz) > mw) {
+            sz = Math.min(sz, rh * 0.38);
+            while ((ls = wrapText(v, mw, sz, 0, pm)).length > 2 && sz > 6) sz -= 0.25;
+            if (ls.length > 2) ls = [ls[0], ls.slice(1).join(' ')];
+          }
+          ls.forEach(function (line, j) { T(line, cx[i] + 7, top + rh / 2 + (j - (ls.length - 1) / 2) * sz * 1.25 + sz * 0.34, sz, 'PR', B ? '#555555' : TL, 0, 'left', mw); });
+          return;
+        }
+        T(v, left ? cx[i] + 7 : cx[i] + w / 2, top + rh / 2 + 3.2, Math.min(9.5, rh * 0.6), 'PR', B ? '#555555' : TL, 0, left ? 'left' : 'center', w - 10);
+      });
+    }
+    cols.forEach(function (c, i) { T(String(c).toUpperCase(), (cx[i] + cx[i + 1]) / 2, y0 + hh / 2 + 2.4, 6.6, 'PM', B ? K1 : GD, 1.2, 'center', cx[i + 1] - cx[i] - 6); });
+    var lc = B ? GY : GD, lw = A ? 0.5 : 0.8;
+    for (k = A || B ? 1 : 2; k <= nrows; k++) ln(x0, y0 + hh + rh * (k - 1), x0 + tw, y0 + hh + rh * (k - 1), lc, lw);
+    cx.forEach(function (x, i) { if (A && (i === 0 || i === cx.length - 1)) return; ln(x, y0, x, end, lc, lw); });
+    if (A) { box2(x0, y0, tw, end - y0, '', GD, 1.3); box2(x0 + 2.5, y0 + 2.5, tw - 5, end - y0 - 5, '', TL, 0.6); }
+    else { [y0, y0 + hh, end].forEach(function (y) { ln(x0, y, x0 + tw, y, B ? K1 : GD, B ? 0.9 : 0.8); }); }
+  })();
   /* exact replica templates z1-z3 */
   if (ZART[d.tpl]) (function () {
     var A = ZART[d.tpl], s = Math.min(W / 594.96, H / 841.92), ox = (W - 594.96 * s) / 2, oy = (H - 841.92 * s) / 2;
@@ -1729,7 +1825,7 @@ function buildCover(d, paperKey, measure) {
     });
     if (d.thumb) return;
     var bd = d.border, n0 = prims.length;
-    var bc = d.tpl === 'z2' ? ['#111111', '#444444'] : ZART[d.tpl] ? ['#0f4f48', '#8d6e1f'] : [C.pri, C.acc]; /* z1-z3: their own colours */
+    var bc = d.tpl === 'z2' ? ['#111111', '#444444'] : d.tpl === 'i7' ? ['#111111', '#444444'] : ZART[d.tpl] || /^i[68]$/.test(d.tpl) ? ['#0f4f48', '#8d6e1f'] : [C.pri, C.acc]; /* z1-z3: their own colours */
     if (bd === 'thin') frame(16, 16, W - 32, H - 32, 1.1, bc[0]);
     else if (bd === 'thick') frame(14, 14, W - 28, H - 28, 3.4, bc[0]);
     else if (bd === 'double') { frame(14, 14, W - 28, H - 28, 2.4, bc[0]); frame(21, 21, W - 42, H - 42, 0.8, bc[1]); }
@@ -1771,7 +1867,7 @@ function buildCover(d, paperKey, measure) {
       if (/^https?:\/\//i.test(lu)) linkInfo = { x: W / 2 - lw / 2, y: H - 7 - ls0, w: lw, h: ls0 + 3, url: lu };
     }
     /* these designs reach the page edge or have their own frame: fit them inside the chosen border */
-    if (frameP.length && /^(z1|z2|z3|l2|x2|x4|x6|i4|i5|g8)$/.test(d.tpl)) {
+    if (frameP.length && /^(z1|z2|z3|l2|x2|x4|x6|i4|i5|i6|i7|i8|g8)$/.test(d.tpl)) {
       var bs = 0.9, bx = W / 2, by0 = H / 2;
       var bp = function (q) { return [bx + (q[0] - bx) * bs, by0 + (q[1] - by0) * bs]; };
       prims.forEach(function (p) {
@@ -1844,7 +1940,7 @@ function buildCover(d, paperKey, measure) {
   var TPLS = {
     lab: [['l1', 'Classic Table'], ['l2', 'Header Band'], ['l5', 'Tinted Sheet'], ['x2', 'Classic'], ['x4', 'Split Banner'], ['x6', 'Left Rail'], ['z1', 'Arch Cream'], ['z2', 'Dome Mono'], ['z3', 'Mosque Skyline']],
     asg: [['a2', 'Minimal Rule'], ['a3', 'Title Card'], ['a5', 'Boxed Sections'], ['x2', 'Classic'], ['x4', 'Split Banner'], ['x6', 'Left Rail'], ['z1', 'Arch Cream'], ['z2', 'Dome Mono'], ['z3', 'Mosque Skyline']],
-    idx: [['i1', 'Classic Grid'], ['i4', 'Left Band'], ['i5', 'Ribbon Title']],
+    idx: [['i1', 'Classic Grid'], ['i4', 'Left Band'], ['i5', 'Ribbon Title'], ['i6', 'Arch Cream'], ['i7', 'Dome Mono'], ['i8', 'Mosque Skyline']],
     grp: [['g1', 'Member Table'], ['g7', 'Timeline'], ['g8', 'Number Cards']]
   };
   var DEFAULTS = {
@@ -1937,7 +2033,7 @@ function buildCover(d, paperKey, measure) {
     document.querySelectorAll('[data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === state.mode)); });
     document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = e.getAttribute('data-t').split('|')[lab ? 0 : 1]; });
     $('#reportType').placeholder = lab ? 'Lab Report' : 'Assignment';
-    $('#exBgRow').hidden = !ZART[state[tk]];
+    $('#exBgRow').hidden = !(ZART[state[tk]] || /^i[678]$/.test(state[tk]));
     var box = $('#tpls'); box.innerHTML = ''; thumbs = [];
     TPLS[state.mode].forEach(function (t) {
       var b = document.createElement('button'), cv = document.createElement('canvas');
